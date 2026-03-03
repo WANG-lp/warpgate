@@ -73,6 +73,9 @@ pub struct TargetHTTPOptions {
 
     #[serde(default)]
     pub external_host: Option<String>,
+
+    #[serde(default)]
+    pub disable_chunked_encoding: Option<bool>,
 }
 
 #[derive(Debug, Deserialize, Serialize, Clone, Object)]

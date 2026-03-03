@@ -4405,6 +4405,9 @@
           },
           "external_host": {
             "type": "string"
+          },
+          "disable_chunked_encoding": {
+            "type": "boolean"
           }
         }
       },

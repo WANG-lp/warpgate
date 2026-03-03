@@ -324,7 +324,7 @@ pub async fn proxy_normal_request(
     let mut response: Response = "".into();
 
     copy_client_response(&client_response, &mut response);
-    copy_client_body(client_response, &mut response).await?;
+    copy_client_body(client_response, &mut response, options.disable_chunked_encoding.unwrap_or(false)).await?;
 
     log_request_result(
         req.method(),
@@ -340,6 +340,7 @@ pub async fn proxy_normal_request(
 async fn copy_client_body(
     client_response: reqwest::Response,
     response: &mut Response,
+    disable_chunked: bool,
 ) -> Result<()> {
     if response.content_type().map(|c| c.starts_with("text/html")) == Some(true)
         && response.status() == 200
@@ -348,11 +349,17 @@ async fn copy_client_body(
         return Ok(());
     }
 
-    response.set_body(Body::from_bytes_stream(
-        client_response
-            .bytes_stream()
-            .map_err(std::io::Error::other),
-    ));
+    if disable_chunked {
+        let body_bytes = client_response.bytes().await.context("Failed to read response body")?;
+        response.headers_mut().remove(http::header::TRANSFER_ENCODING);
+        response.set_body(Body::from(body_bytes));
+    } else {
+        response.set_body(Body::from_bytes_stream(
+            client_response
+                .bytes_stream()
+                .map_err(std::io::Error::other),
+        ));
+    }
     Ok(())
 }
 

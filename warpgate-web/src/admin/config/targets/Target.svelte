@@ -196,6 +196,11 @@
                     <Input type="text" placeholder={'foo.' + $serverInfo.externalHost} bind:value={target.options.externalHost} />
                 </FormGroup>
             {/if}
+
+            <FormGroup check>
+                <Input type="checkbox" bind:checked={target.options.disableChunkedEncoding} />
+                <Label check>Disable chunked transfer encoding (fixes Proxmox VE compatibility)</Label>
+            </FormGroup>
         {/if}
 
         {#if target.options.kind === 'MySql' || target.options.kind === 'Postgres'}
